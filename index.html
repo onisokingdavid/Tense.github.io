@@ -1,0 +1,1411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<title>Grammar Galaxy 3D Learning Lab</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --navy:#172554;
+  --blue:#2563eb;
+  --purple:#7c3aed;
+  --green:#16a34a;
+  --orange:#ea580c;
+  --bg:#eef2ff;
+  --ink:#172554;
+  --muted:#64748b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+button,select {font:inherit}
+button {
+  border:0;
+  border-radius:12px;
+  padding:12px 15px;
+  min-height:46px;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+button:disabled {opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible {
+  outline:3px solid #f59e0b;
+  outline-offset:3px;
+}
+button:active {transform:scale(.98)}
+.secondary {background:#475569}
+.green {background:var(--green)}
+.orange {background:var(--orange)}
+.purple {background:var(--purple)}
+.red {background:#dc2626}
+header {
+  background:var(--navy);
+  color:white;
+  padding:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+header h1 {font-size:20px;margin:0}
+.stats {display:flex;gap:8px;flex-wrap:wrap}
+.stat {
+  background:#ffffff20;
+  padding:9px 12px;
+  border-radius:10px;
+  font-size:13px;
+}
+main {max-width:1250px;margin:auto;padding:14px}
+.welcome {
+  background:linear-gradient(120deg,#2563eb,#7c3aed);
+  color:white;
+  padding:20px;
+  border-radius:18px;
+  margin-bottom:15px;
+}
+.welcome h2 {margin:0 0 8px}
+.progress {
+  height:12px;
+  background:#dbeafe;
+  border-radius:20px;
+  overflow:hidden;
+}
+.progress div {
+  width:0;
+  height:100%;
+  background:#22c55e;
+  transition:width .3s;
+}
+.tabs {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:15px;
+}
+.tab {background:white;color:var(--navy);border:2px solid #dbeafe}
+.tab.active {background:var(--blue);color:white}
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);
+  gap:14px;
+}
+.panel {
+  background:white;
+  padding:16px;
+  border-radius:17px;
+  box-shadow:0 3px 12px #17255412;
+  margin-bottom:14px;
+  min-width:0;
+}
+.panel h3 {margin-top:0}
+#scene {
+  height:320px;
+  width:100%;
+  background:linear-gradient(#bfdbfe,#e0f2fe);
+  border-radius:14px;
+  overflow:hidden;
+  position:relative;
+}
+#scene canvas {display:block;width:100%;height:100%}
+.scene-label {
+  position:absolute;
+  top:10px;
+  left:10px;
+  z-index:2;
+  background:#172554dd;
+  color:white;
+  padding:8px 11px;
+  border-radius:9px;
+  font-size:12px;
+  pointer-events:none;
+}
+.controls {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.lesson {
+  background:#eff6ff;
+  padding:15px;
+  border-radius:12px;
+  line-height:1.7;
+}
+.example {
+  background:#fff7ed;
+  border-left:5px solid #f59e0b;
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+}
+.small {font-size:13px;color:var(--muted)}
+.feedback {
+  background:#f1f5f9;
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+  min-height:44px;
+  line-height:1.5;
+}
+.answer-list {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:12px;
+}
+.answer {
+  background:#e0e7ff;
+  color:var(--ink);
+  border:2px solid transparent;
+}
+.answer.correct {background:#dcfce7;border-color:#16a34a}
+.answer.wrong {background:#fee2e2;border-color:#dc2626}
+.word-bank,.sentence-area {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-height:55px;
+  padding:10px;
+  border:2px dashed #93c5fd;
+  border-radius:12px;
+  margin:10px 0;
+}
+.word {
+  background:#7c3aed;
+  color:white;
+  padding:10px 13px;
+  border-radius:9px;
+  min-height:42px;
+  user-select:none;
+}
+.word.selected {background:#64748b;opacity:.65}
+.sentence-area .word {background:#16a34a}
+select {
+  padding:11px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  max-width:100%;
+  background:white;
+}
+.hidden {display:none!important}
+.badge {
+  display:inline-block;
+  padding:7px 10px;
+  margin:3px;
+  background:#fef3c7;
+  color:#92400e;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+#voiceStatus {overflow-wrap:anywhere}
+footer {text-align:center;color:var(--muted);padding:20px}
+@media(max-width:760px) {
+  .layout {grid-template-columns:1fr}
+  .tabs {grid-template-columns:repeat(2,1fr)}
+  #scene {height:260px}
+  header {align-items:flex-start}
+  .answer-list {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌍 Grammar Galaxy 3D Lab</h1>
+  <div class="stats">
+    <div class="stat">⭐ <span id="stars">0</span></div>
+    <div class="stat">💎 <span id="xp">0</span> XP</div>
+    <div class="stat">🏆 Level <span id="playerLevel">1</span></div>
+  </div>
+</header>
+
+<main>
+
+<section class="welcome">
+  <h2>Welcome, Grammar Explorer!</h2>
+  <p>Explore four laboratories, build sentences and become a Grammar Master.</p>
+  <div class="progress"><div id="overallProgress"></div></div>
+  <p id="overallText">Your adventure starts now!</p>
+</section>
+
+<nav class="tabs">
+  <button class="tab active" data-module="tenses">⏰ Tenses</button>
+  <button class="tab" data-module="clauses">🧩 Clauses</button>
+  <button class="tab" data-module="phrases">🧱 Phrases</button>
+  <button class="tab" data-module="sentences">📝 Sentences</button>
+</nav>
+
+<div class="layout">
+<section>
+
+  <div class="panel">
+    <h3 id="labTitle">⏰ Tenses Laboratory</h3>
+    <div id="scene">
+      <div class="scene-label">Interactive 3D Grammar Classroom</div>
+    </div>
+    <div class="controls">
+      <button class="secondary" id="rotateBtn">🔄 Rotate</button>
+      <button class="secondary" id="zoomBtn">🔍 Zoom</button>
+      <button class="secondary" id="resetViewBtn">↩ Reset view</button>
+    </div>
+    <p id="objectInfo" class="small">Touch a 3D object to discover its meaning.</p>
+  </div>
+
+  <div class="panel">
+    <h3>📚 Grammar lesson</h3>
+    <div id="lesson" class="lesson"></div>
+    <div class="controls">
+      <button class="purple" id="readBtn">🔊 Read lesson</button>
+      <button class="secondary" id="repeatBtn">🔁 Repeat</button>
+      <button class="green" id="nextLessonBtn">Next lesson →</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>🎮 Interactive sentence builder</h3>
+    <p id="builderInstruction">Arrange the words to make a correct sentence.</p>
+    <b>Available words</b>
+    <div class="word-bank" id="wordBank"></div>
+    <b>Your answer</b>
+    <div class="sentence-area" id="sentenceArea">Your answer will appear here.</div>
+    <div class="controls">
+      <button class="green" id="checkBuilderBtn">Check answer</button>
+      <button class="secondary" id="clearBuilderBtn">Clear</button>
+      <button class="secondary" id="builderHintBtn">💡 Hint</button>
+    </div>
+    <div class="feedback" id="builderFeedback">Choose words to begin.</div>
+  </div>
+
+  <div class="panel">
+    <h3>🎯 Practical grammar activity</h3>
+    <p id="activityInstruction">Find the action word.</p>
+    <div id="activityQuestion" class="example">The boy runs.</div>
+    <div id="activityAnswers" class="answer-list"></div>
+    <div id="activityFeedback" class="feedback">Choose an answer.</div>
+    <button id="newActivityBtn" class="green">New activity</button>
+  </div>
+
+</section>
+
+<aside>
+
+  <div class="panel">
+    <h3>👩‍🏫 Virtual Grammar Teacher</h3>
+    <p id="teacherText">Hello! Let's explore English grammar together.</p>
+    <div class="controls">
+      <button id="speakTeacherBtn" class="purple">🔊 Speak</button>
+      <button id="voiceBtn" class="orange">🎤 Voice command</button>
+    </div>
+    <p class="small" id="voiceStatus">Use voice commands or the buttons.</p>
+    <p class="small">Try: Show past tense, show clauses, repeat, next lesson, start quiz.</p>
+  </div>
+
+  <div class="panel">
+    <h3>⏳ Interactive time machine</h3>
+    <label for="timeChoice">Choose a time:</label>
+    <select id="timeChoice">
+      <option value="present">Present – Now</option>
+      <option value="past">Past – Yesterday</option>
+      <option value="future">Future – Tomorrow</option>
+    </select>
+    <div id="timeResult" class="example">I play football today.</div>
+    <button id="timeButton">Demonstrate time</button>
+  </div>
+
+  <div class="panel">
+    <h3>🏆 Player achievements</h3>
+    <p>⭐ Stars: <b id="starDetail">0</b></p>
+    <p>💎 Experience: <b id="xpDetail">0</b> XP</p>
+    <p>📝 Quizzes passed: <b id="passedDetail">0</b></p>
+    <p>🎖 Achievements:</p>
+    <div id="badges">No badges yet.</div>
+  </div>
+
+  <div class="panel">
+    <h3>🚀 Mission board</h3>
+    <div id="missions"></div>
+  </div>
+
+</aside>
+</div>
+
+<div class="panel">
+  <h3>🧠 Progressive Grammar Quiz</h3>
+  <p>Complete six questions in each level. Score at least four to unlock the next level.</p>
+  <div class="controls">
+    <label for="quizLevel">Select level:</label>
+    <select id="quizLevel">
+      <option value="1">Level 1 – Beginner</option>
+      <option value="2">Level 2 – Basic</option>
+      <option value="3">Level 3 – Intermediate</option>
+      <option value="4">Level 4 – Advanced</option>
+      <option value="5">Level 5 – Grammar Master</option>
+    </select>
+    <button id="startQuizBtn" class="green">Start quiz ▶</button>
+  </div>
+
+  <div id="quizArea" class="hidden">
+    <p id="quizCounter"></p>
+    <div class="progress"><div id="quizProgress"></div></div>
+    <h3 id="quizQuestion"></h3>
+    <div id="quizAnswers" class="answer-list"></div>
+    <div id="quizFeedback" class="feedback">Select your answer.</div>
+    <div class="controls">
+      <button id="hintQuizBtn" class="secondary">💡 Hint</button>
+      <button id="nextQuizBtn" disabled>Next question →</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>⚙️ Game settings</h3>
+  <div class="controls">
+    <button id="soundBtn" class="secondary">🔊 Sound ON</button>
+    <button id="pauseBtn" class="secondary">⏸ Pause animation</button>
+    <button id="saveBtn" class="green">💾 Save progress</button>
+    <button id="resetBtn" class="red">Reset progress</button>
+  </div>
+  <p id="saveMessage" class="small">Your progress is stored on this device.</p>
+</div>
+
+</main>
+
+<footer>Grammar Galaxy · Learn · Explore · Practise · Achieve</footer>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+/* ==========================================
+   1. GRAMMAR LESSON DATABASE
+========================================== */
+
+const lessons = {
+ tenses:[
+  ["What are tenses?","Tenses tell us when an action happens: now, before now, or later.","Now: I play. Yesterday: I played. Tomorrow: I will play."],
+  ["Present tense","Present tense tells us about actions happening now or things we do regularly.","I play football. She reads a book. The dog runs."],
+  ["Past tense","Past tense tells us about actions that already happened.","I played yesterday. She walked home. The dog jumped."],
+  ["Future tense","Future tense tells us about actions that will happen later.","I will play tomorrow. She will read. We will sing."],
+  ["Action words","Action words are called verbs. They tell us what someone or something does.","Run, eat, sing, dance, read and jump."]
+ ],
+ clauses:[
+  ["What is a clause?","A clause is a group of words containing a subject and a verb.","The boy runs. The boy is the subject. Runs is the verb."],
+  ["The subject","The subject tells us who or what the clause is about.","The girl sings. The girl is the subject."],
+  ["The predicate","The predicate tells us something about the subject and includes the verb.","The dog barks. The dog is the subject. Barks is the predicate."],
+  ["Independent clauses","An independent clause expresses a complete thought.","The bird flies. This is a complete thought."],
+  ["Dependent clauses","A dependent clause has a subject and verb but does not express a complete thought on its own.","Because the boy was tired... We need more information."]
+ ],
+ phrases:[
+  ["What is a phrase?","A phrase is a group of related words that works together but does not usually express a complete thought.","A big red ball."],
+  ["Noun phrases","A noun phrase has a noun as its main word.","The little dog. A red ball. My new book."],
+  ["Verb phrases","A verb phrase contains a main verb and may include helping words.","Will play. Is running. Has eaten."],
+  ["Describing phrases","Describing phrases give us more information about people and things.","A very tall tree. A beautiful flower."],
+  ["Prepositional phrases","A prepositional phrase begins with a preposition such as in, on, under or beside.","Under the table. In the garden."]
+ ],
+ sentences:[
+  ["What is a sentence?","A sentence is a group of words that expresses a complete thought.","The boy is happy."],
+  ["Capital letters","A sentence begins with a capital letter.","The cat sleeps."],
+  ["Full stops","A full stop ends a statement.","The sun is hot."],
+  ["Question marks","A question asks something and ends with a question mark.","Where is my book?"],
+  ["Exclamation marks","An exclamation mark can show strong feelings.","What a beautiful day!"],
+  ["Sentence types","Statements tell, questions ask, commands give instructions and exclamations show strong feelings.","I like milk. Do you? Please sit. What a surprise!"],
+  ["Compound sentences","A compound sentence joins two independent clauses, often using and, but or so.","I sing and my sister dances."]
+ ]
+};
+
+const moduleNames={
+ tenses:"⏰ Tenses Laboratory",
+ clauses:"🧩 Clauses Laboratory",
+ phrases:"🧱 Phrases Laboratory",
+ sentences:"📝 Sentence Structure Laboratory"
+};
+
+/* ==========================================
+   2. WORD BUILDING CHALLENGES
+========================================== */
+
+const builders={
+ tenses:{
+  instruction:"Build a sentence in the present tense.",
+  words:["The","boy","plays","football."],
+  answer:"The boy plays football."
+ },
+ clauses:{
+  instruction:"Build a complete clause with a subject and predicate.",
+  words:["The","girl","sings."],
+  answer:"The girl sings."
+ },
+ phrases:{
+  instruction:"Build the noun phrase.",
+  words:["The","little","dog"],
+  answer:"The little dog"
+ },
+ sentences:{
+  instruction:"Arrange the words into a complete sentence.",
+  words:["The","bird","flies."],
+  answer:"The bird flies."
+ }
+};
+
+/* ==========================================
+   3. QUIZ DATABASE
+========================================== */
+
+const quizzes={
+ 1:[
+  ["Which is an action word?",["Run","Blue","Table","Happy"],0,"Run is an action word."],
+  ["I play today. Which tense?",["Past","Present","Future","None"],1,"Today tells us about the present."],
+  ["I played yesterday. Which tense?",["Present","Future","Past","None"],2,"Yesterday refers to the past."],
+  ["Tomorrow I will sing. Which tense?",["Future","Past","Present","None"],0,"Tomorrow tells us about the future."],
+  ["Which is a complete sentence?",["The big dog","Runs fast","The dog runs.","A red ball"],2,"The dog runs expresses a complete thought."],
+  ["Which mark ends a statement?",["?","! ",",","."],3,"A full stop ends a statement."]
+ ],
+ 2:[
+  ["What is the subject in 'The girl sings'?",["Sings","The girl","Girl sings","The"],1,"The girl is who the sentence is about."],
+  ["What is the predicate in 'The dog barks'?",["The dog","Dog","Barks","The"],2,"Barks tells us what the dog does."],
+  ["Which is a phrase?",["Birds fly.","The small cat","She sings.","I am happy."],1,"The small cat is a phrase."],
+  ["Which is correct?",["the boy runs","The boy runs.","the boy Runs","the boy runs."],1,"A sentence begins with a capital letter."],
+  ["Which is a complete thought?",["Under the bed","Because I ran","The bird flies.","A tall tree"],2,"The bird flies has a subject and a verb."],
+  ["Which word is a preposition?",["Under","Happy","Jump","Beautiful"],0,"Under tells us where something is."]
+ ],
+ 3:[
+  ["Which is a question?",["I like milk.","Where are you?","Come here.","What a day!"],1,"A question asks something."],
+  ["Which is a noun phrase?",["Will jump","The red car","Is running","Under the chair"],1,"The red car is a noun phrase."],
+  ["Which is a clause?",["A blue ball","The boy laughs","Very tall","In the garden"],1,"The boy laughs has a subject and verb."],
+  ["Choose the past form of jump.",["Jumps","Jumping","Jumped","Will jump"],2,"Jumped is the past form."],
+  ["Which mark completes 'Are you ready___'?",[".","?","!",","],1,"Questions end with a question mark."],
+  ["What is the subject in 'Birds fly'?",["Fly","Birds","The","Birds fly"],1,"Birds is the subject."]
+ ],
+ 4:[
+  ["Change 'She plays' to future tense.",["She played","She will play","She playing","She play"],1,"Will play tells us about the future."],
+  ["Which is a dependent clause?",["The dog barks","Because it rained","The bird flew","I like apples"],1,"Because it rained needs more information."],
+  ["Which is a verb phrase?",["The red ball","Under the tree","Will play","A small cat"],2,"Will play is a verb phrase."],
+  ["Which is a compound sentence?",["I run.","I run and she jumps.","The blue ball.","Under the bed."],1,"It joins two complete ideas with and."],
+  ["Which is an imperative sentence?",["Where are you?","I am happy.","Please close the door.","What a surprise!"],2,"An imperative sentence gives a command or request."],
+  ["Choose the correct sentence.",["She go yesterday.","She went yesterday.","She goes yesterday.","She going yesterday."],1,"Went is the past form of go."]
+ ],
+ 5:[
+  ["Identify the subject: 'The little bird sings.'",["Sings","The little bird","Little","Bird sings"],1,"The little bird is the subject."],
+  ["Which sentence is correct?",["Yesterday I play","Yesterday I played.","Yesterday played I.","I yesterday plays."],1,"Played is the correct past form."],
+  ["Which is a phrase?",["The boy smiled.","The baby cried.","Beside the river","Birds can fly."],2,"Beside the river does not express a complete thought."],
+  ["Choose the correct punctuation: 'What a lovely flower___'",[".","?","! ",","],2,"An exclamation mark shows strong feeling."],
+  ["Choose the compound sentence.",["The dog sleeps.","I sing and my sister dances.","A big tree.","The red ball."],1,"It joins two complete ideas."],
+  ["Which is an independent clause?",["When I arrived","Because she smiled","The children played.","If it rains"],2,"The children played expresses a complete thought."]
+ ]
+};
+
+/* ==========================================
+   4. PRACTICAL ACTIVITY DATABASE
+========================================== */
+
+const activities={
+ tenses:[
+  ["I walked yesterday. Identify the tense.",["Present","Past","Future"],1],
+  ["I will read tomorrow. Identify the tense.",["Past","Future","Present"],1],
+  ["She sings now. Identify the tense.",["Present","Past","Future"],0],
+  ["Which word is the verb in 'The dog runs'?",["Dog","The","Runs"],2]
+ ],
+ clauses:[
+  ["Who is the subject in 'The boy jumps'?",["The boy","Jumps","The"],0],
+  ["What is the predicate in 'The girl sings'?",["The girl","Sings","Girl"],1],
+  ["Which is a complete clause?",["Under the bed","The bird flies","Because I ran"],1],
+  ["Which is a dependent clause?",["The cat sleeps","When I arrived","Birds fly"],1]
+ ],
+ phrases:[
+  ["Which is a noun phrase?",["The blue bag","Will jump","Is eating"],0],
+  ["Which is a verb phrase?",["The tall boy","Will play","A red ball"],1],
+  ["Which is a prepositional phrase?",["In the garden","The dog","She sings"],0],
+  ["Which is a phrase, not a sentence?",["Birds fly","A small bird","I can read"],1]
+ ],
+ sentences:[
+  ["Which mark ends a question?",[".","?","!"],1],
+  ["Which is correctly written?",["the dog runs","The dog runs.","The dog runs"],1],
+  ["Which is an instruction?",["Please sit down.","I am happy.","Where are you?"],0],
+  ["Which is an exclamation?",["I like rice.","What a lovely day!","Do you play?"],1]
+ ]
+};
+
+/* ==========================================
+   5. GAME STATE AND SAVE SYSTEM
+========================================== */
+
+const DEFAULT={
+ xp:0,
+ stars:0,
+ passed:0,
+ unlocked:1,
+ completed:[],
+ badges:[],
+ sound:true
+};
+
+let state={...DEFAULT,completed:[],badges:[]};
+
+function loadGame(){
+ try{
+  const raw=localStorage.getItem("grammarGalaxySave");
+  if(raw){
+   const data=JSON.parse(raw);
+   if(data && typeof data==="object"){
+    state={
+     ...DEFAULT,
+     ...data,
+     completed:Array.isArray(data.completed)?data.completed:[],
+     badges:Array.isArray(data.badges)?data.badges:[]
+    };
+   }
+  }
+ }catch(error){
+  console.warn("Save data could not be loaded.",error);
+ }
+ state.unlocked=Math.max(1,Math.min(5,Number(state.unlocked)||1));
+ state.xp=Math.max(0,Number(state.xp)||0);
+ state.stars=Math.max(0,Number(state.stars)||0);
+}
+
+function saveGame(){
+ try{
+  localStorage.setItem("grammarGalaxySave",JSON.stringify(state));
+  $("saveMessage").textContent="Progress successfully saved on this device.";
+ }catch(error){
+  $("saveMessage").textContent="Saving is unavailable in this browser.";
+ }
+}
+
+function reward(xp,stars){
+ state.xp+=xp;
+ state.stars+=stars;
+
+ const achievements=[
+  [50,"Grammar Explorer"],
+  [100,"Word Builder"],
+  [200,"Grammar Champion"],
+  [400,"Grammar Master"]
+ ];
+
+ achievements.forEach(([target,name])=>{
+  if(state.xp>=target&&!state.badges.includes(name)){
+   state.badges.push(name);
+  }
+ });
+ saveGame();
+ updateDashboard();
+}
+
+function updateDashboard(){
+ $("xp").textContent=state.xp;
+ $("xpDetail").textContent=state.xp;
+ $("stars").textContent=state.stars;
+ $("starDetail").textContent=state.stars;
+ $("playerLevel").textContent=1+Math.floor(state.xp/100);
+ $("passedDetail").textContent=state.passed;
+
+ $("badges").innerHTML=state.badges.length
+  ?state.badges.map(x=>`<span class="badge">🏅 ${x}</span>`).join("")
+  :"No badges yet.";
+
+ $("overallProgress").style.width=
+  Math.min(100,state.completed.length/4*100)+"%";
+
+ $("overallText").textContent=
+  `${state.completed.length} of 4 laboratories completed.`;
+
+ $("missions").innerHTML=`
+ <p>${state.passed>0?"✅":"🔒"} Pass your first quiz</p>
+ <p>${state.xp>=50?"✅":"🔒"} Earn 50 XP</p>
+ <p>${state.completed.length>=4?"✅":"🔒"} Explore all laboratories</p>
+ <p>${state.unlocked>=5?"✅":"🔒"} Unlock Grammar Master</p>`;
+}
+
+/* ==========================================
+   6. APPLICATION NAVIGATION
+========================================== */
+
+let currentModule="tenses";
+let lessonIndex=0;
+let lastSpeech="";
+let soundOn=true;
+
+function $(id){return document.getElementById(id)}
+
+function setTeacher(text){
+ $("teacherText").textContent=text;
+ lastSpeech=text;
+}
+
+function speak(text){
+ if(!state.sound)return;
+ if(!("speechSynthesis" in window)){
+  $("voiceStatus").textContent="Speech is not supported by this browser.";
+  return;
+ }
+ speechSynthesis.cancel();
+ const message=new SpeechSynthesisUtterance(text);
+ message.lang="en-GB";
+ message.rate=.85;
+ speechSynthesis.speak(message);
+}
+
+function showLesson(){
+ const item=lessons[currentModule][lessonIndex];
+ $("labTitle").textContent=moduleNames[currentModule];
+
+ $("lesson").innerHTML=`
+  <h3>${item[0]}</h3>
+  <p>${item[1]}</p>
+  <div class="example"><b>Example:</b><br>${item[2]}</div>
+  <p class="small">Lesson ${lessonIndex+1} of ${lessons[currentModule].length}</p>`;
+
+ setTeacher(item[1]+" Example: "+item[2]);
+ loadBuilder();
+ loadActivity();
+}
+
+function switchModule(module){
+ if(!lessons[module])return;
+ currentModule=module;
+ lessonIndex=0;
+ document.querySelectorAll(".tab").forEach(button=>{
+  button.classList.toggle("active",button.dataset.module===module);
+ });
+ showLesson();
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>switchModule(button.dataset.module));
+});
+
+$("nextLessonBtn").onclick=()=>{
+ const total=lessons[currentModule].length;
+ lessonIndex++;
+ if(lessonIndex>=total){
+  lessonIndex=0;
+  if(!state.completed.includes(currentModule)){
+   state.completed.push(currentModule);
+   reward(15,2);
+  }
+ }
+ showLesson();
+};
+
+$("readBtn").onclick=()=>speak(lastSpeech);
+$("repeatBtn").onclick=()=>speak(lastSpeech);
+$("speakTeacherBtn").onclick=()=>speak($("teacherText").textContent);
+
+/* ==========================================
+   7. SENTENCE BUILDER
+========================================== */
+
+let selectedWords=[];
+
+function loadBuilder(){
+ selectedWords=[];
+ const data=builders[currentModule];
+ $("builderInstruction").textContent=data.instruction;
+ $("wordBank").innerHTML="";
+ $("sentenceArea").textContent="Your answer will appear here.";
+ $("builderFeedback").textContent="Choose or drag the words to begin.";
+
+ data.words.forEach((word,index)=>{
+  const button=document.createElement("button");
+  button.className="word";
+  button.textContent=word;
+  button.draggable=true;
+  button.dataset.index=index;
+
+  button.onclick=()=>addBuilderWord(index);
+
+  button.ondragstart=event=>{
+   event.dataTransfer.setData("text/plain",String(index));
+  };
+
+  $("wordBank").appendChild(button);
+ });
+}
+
+function addBuilderWord(index){
+ const source=$("wordBank").querySelector(`[data-index="${index}"]`);
+ if(!source||source.classList.contains("selected"))return;
+
+ selectedWords.push(index);
+ source.classList.add("selected");
+ renderBuilder();
+}
+
+function renderBuilder(){
+ $("sentenceArea").innerHTML="";
+ selectedWords.forEach((index,position)=>{
+  const word=builders[currentModule].words[index];
+  const button=document.createElement("button");
+  button.className="word";
+  button.textContent=word+" ×";
+  button.title="Tap to remove word";
+  button.onclick=()=>{
+   selectedWords.splice(position,1);
+   const source=$("wordBank").querySelector(`[data-index="${index}"]`);
+   if(source)source.classList.remove("selected");
+   renderBuilder();
+  };
+  $("sentenceArea").appendChild(button);
+ });
+
+ if(selectedWords.length===0){
+  $("sentenceArea").textContent="Your answer will appear here.";
+ }
+}
+
+$("sentenceArea").ondragover=e=>e.preventDefault();
+$("sentenceArea").ondrop=e=>{
+ e.preventDefault();
+ const index=Number(e.dataTransfer.getData("text/plain"));
+ if(Number.isInteger(index))addBuilderWord(index);
+};
+
+$("checkBuilderBtn").onclick=()=>{
+ const data=builders[currentModule];
+ const answer=selectedWords.map(i=>data.words[i]).join(" ");
+ const normalise=s=>s.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
+
+ if(normalise(answer)===normalise(data.answer)){
+  $("builderFeedback").textContent="🎉 Excellent! Your answer is correct.";
+  reward(10,1);
+  speak("Excellent! Your answer is correct.");
+ }else{
+  $("builderFeedback").textContent="Good try! Check the word order and try again.";
+  speak("Good try. Check the word order.");
+ }
+};
+
+$("clearBuilderBtn").onclick=loadBuilder;
+$("builderHintBtn").onclick=()=>{
+ $("builderFeedback").textContent="💡 Hint: Start with the naming words or subject, then add the action.";
+};
+
+/* ==========================================
+   8. PRACTICAL ACTIVITIES
+========================================== */
+
+let activityIndex=0;
+
+function loadActivity(){
+ activityIndex=0;
+ showActivity();
+}
+
+function showActivity(){
+ const list=activities[currentModule];
+ const item=list[activityIndex%list.length];
+
+ $("activityQuestion").textContent=item[0];
+ $("activityAnswers").innerHTML="";
+ $("activityFeedback").textContent="Choose the correct answer.";
+
+ item[1].forEach((answer,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=answer;
+  button.onclick=()=>{
+   const all=[...$("activityAnswers").children];
+   all.forEach(x=>x.disabled=true);
+
+   if(index===item[2]){
+    button.classList.add("correct");
+    $("activityFeedback").textContent="🌟 Correct! Well done.";
+    reward(5,1);
+    speak("Well done! That is correct.");
+   }else{
+    button.classList.add("wrong");
+    all[item[2]].classList.add("correct");
+    $("activityFeedback").textContent="Good try! The correct answer is "+item[1][item[2]]+".";
+    speak("Good try. The correct answer is "+item[1][item[2]]);
+   }
+  };
+  $("activityAnswers").appendChild(button);
+ });
+}
+
+$("newActivityBtn").onclick=()=>{
+ activityIndex++;
+ showActivity();
+};
+
+/* ==========================================
+   9. TENSE TIME MACHINE
+========================================== */
+
+function demonstrateTime(){
+ const time=$("timeChoice").value;
+ const examples={
+  present:"I play football today.",
+  past:"I played football yesterday.",
+  future:"I will play football tomorrow."
+ };
+ $("timeResult").innerHTML=`<b>${time.toUpperCase()}</b><br>${examples[time]}`;
+ setTeacher(examples[time]);
+ speak(examples[time]);
+}
+
+$("timeButton").onclick=demonstrateTime;
+$("timeChoice").onchange=demonstrateTime;
+
+/* ==========================================
+   10. QUIZ ENGINE
+========================================== */
+
+let quizList=[];
+let quizIndex=0;
+let quizScore=0;
+let quizLocked=false;
+let activeQuestion=null;
+
+function startQuiz(){
+ const level=Number($("quizLevel").value);
+
+ if(level>state.unlocked){
+  $("quizArea").classList.remove("hidden");
+  $("quizQuestion").textContent="This level is locked.";
+  $("quizAnswers").innerHTML="";
+  $("quizFeedback").textContent="Pass the previous level to unlock this challenge.";
+  $("nextQuizBtn").disabled=true;
+  return;
+ }
+
+ quizList=quizzes[level].map(q=>[...q]);
+ quizIndex=0;
+ quizScore=0;
+ $("quizArea").classList.remove("hidden");
+ showQuestion();
+ $("quizArea").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function showQuestion(){
+ quizLocked=false;
+ activeQuestion=quizList[quizIndex];
+
+ $("quizCounter").textContent=
+  `Question ${quizIndex+1} of ${quizList.length}`;
+
+ $("quizProgress").style.width=
+  (quizIndex/quizList.length*100)+"%";
+
+ $("quizQuestion").textContent=activeQuestion[0];
+ $("quizAnswers").innerHTML="";
+ $("quizFeedback").textContent="Choose your answer.";
+ $("nextQuizBtn").disabled=true;
+
+ activeQuestion[1].forEach((answer,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=answer;
+  button.onclick=()=>answerQuestion(index,button);
+  $("quizAnswers").appendChild(button);
+ });
+}
+
+function answerQuestion(choice,button){
+ if(quizLocked)return;
+ quizLocked=true;
+
+ const correct=activeQuestion[2];
+ const buttons=[...$("quizAnswers").children];
+
+ buttons[correct].classList.add("correct");
+
+ if(choice===correct){
+  quizScore++;
+  $("quizFeedback").textContent="🎉 Correct! "+activeQuestion[3];
+  reward(5,1);
+  speak("Correct! Well done.");
+ }else{
+  button.classList.add("wrong");
+  $("quizFeedback").textContent="Good try! "+activeQuestion[3];
+  speak("Good try. "+activeQuestion[3]);
+ }
+
+ buttons.forEach(b=>b.disabled=true);
+ $("nextQuizBtn").disabled=false;
+}
+
+function finishQuiz(){
+ const level=Number($("quizLevel").value);
+ const total=quizList.length;
+
+ $("quizProgress").style.width="100%";
+ $("quizCounter").textContent="Quiz results";
+ $("quizQuestion").textContent=`You scored ${quizScore} out of ${total}.`;
+ $("quizAnswers").innerHTML="";
+ $("nextQuizBtn").disabled=true;
+
+ if(quizScore>=4){
+  $("quizFeedback").textContent="🏆 Congratulations! You passed this level.";
+  state.passed++;
+
+  if(level<5){
+   state.unlocked=Math.max(state.unlocked,level+1);
+   $("quizFeedback").textContent+=" The next level is now unlocked!";
+  }else{
+   $("quizFeedback").textContent+=" You are a Grammar Master!";
+  }
+
+  reward(25,3);
+  speak("Congratulations! You passed the quiz.");
+ }else{
+  $("quizFeedback").textContent="Good effort! Review your lessons and try again.";
+  speak("Keep practising. You can try again.");
+ }
+ saveGame();
+ updateDashboard();
+}
+
+$("startQuizBtn").onclick=startQuiz;
+
+$("nextQuizBtn").onclick=()=>{
+ if(!quizLocked)return;
+ quizIndex++;
+ if(quizIndex>=quizList.length)finishQuiz();
+ else showQuestion();
+};
+
+$("hintQuizBtn").onclick=()=>{
+ if(!activeQuestion){
+  $("quizFeedback").textContent="Start a quiz first.";
+  return;
+ }
+ $("quizFeedback").textContent="💡 Hint: Read the question carefully and think about the meaning of each choice.";
+};
+
+/* ==========================================
+   11. VOICE COMMAND SYSTEM
+========================================== */
+
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+$("voiceBtn").onclick=()=>{
+ if(!Recognition){
+  $("voiceStatus").textContent="Voice recognition is not available. Use the buttons.";
+  return;
+ }
+
+ const recognition=new Recognition();
+ recognition.lang="en-GB";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+
+ $("voiceStatus").textContent="Listening. Speak a command.";
+
+ recognition.onresult=event=>{
+  const command=event.results[0][0].transcript.toLowerCase();
+  $("voiceStatus").textContent="You said: "+command;
+
+  if(command.includes("past")){
+   $("timeChoice").value="past";
+   demonstrateTime();
+  }else if(command.includes("future")){
+   $("timeChoice").value="future";
+   demonstrateTime();
+  }else if(command.includes("present")){
+   $("timeChoice").value="present";
+   demonstrateTime();
+  }else if(command.includes("tense")){
+   switchModule("tenses");
+  }else if(command.includes("clause")){
+   switchModule("clauses");
+  }else if(command.includes("phrase")){
+   switchModule("phrases");
+  }else if(command.includes("sentence")){
+   switchModule("sentences");
+  }else if(command.includes("next")){
+   $("nextLessonBtn").click();
+  }else if(command.includes("repeat")){
+   $("repeatBtn").click();
+  }else if(command.includes("quiz")){
+   $("startQuizBtn").click();
+  }else if(command.includes("read")){
+   $("readBtn").click();
+  }else{
+   $("voiceStatus").textContent="Command not recognised. Try again.";
+  }
+ };
+
+ recognition.onerror=()=>{
+  $("voiceStatus").textContent="Voice recognition error. Use the buttons instead.";
+ };
+ try{
+  recognition.start();
+ }catch(error){
+  $("voiceStatus").textContent="Voice recognition could not start.";
+ }
+};
+
+/* ==========================================
+   12. SETTINGS AND RESET
+========================================== */
+
+$("soundBtn").onclick=()=>{
+ state.sound=!state.sound;
+ $("soundBtn").textContent=state.sound?"🔊 Sound ON":"🔇 Sound OFF";
+ if(!state.sound&&"speechSynthesis"in window)speechSynthesis.cancel();
+ saveGame();
+};
+
+let animationsPaused=false;
+
+$("pauseBtn").onclick=()=>{
+ animationsPaused=!animationsPaused;
+ $("pauseBtn").textContent=animationsPaused?"▶ Resume animation":"⏸ Pause animation";
+};
+
+$("saveBtn").onclick=saveGame;
+
+$("resetBtn").onclick=()=>{
+ if(!confirm("Are you sure you want to erase all game progress?"))return;
+
+ localStorage.removeItem("grammarGalaxySave");
+ state={...DEFAULT,completed:[],badges:[]};
+ $("quizArea").classList.add("hidden");
+ $("quizLevel").value="1";
+ $("soundBtn").textContent="🔊 Sound ON";
+ saveGame();
+ updateDashboard();
+ switchModule("tenses");
+ $("saveMessage").textContent="Progress has been reset.";
+};
+
+/* ==========================================
+   13. THREE.JS 3D CLASSROOM
+========================================== */
+
+let scene3D=null;
+let camera=null;
+let renderer=null;
+let orbit=null;
+let classroom=null;
+let raycaster=null;
+let pointer=null;
+let clock3D=null;
+let rotating=[];
+let selectable=[];
+let sceneAvailable=false;
+let zoomed=false;
+
+function material(color,roughness=.65){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+
+function addMesh(name,geometry,mat,x,y,z,info,group=classroom){
+ const object=new THREE.Mesh(geometry,mat);
+ object.position.set(x,y,z);
+ object.castShadow=true;
+ object.receiveShadow=true;
+ object.userData={name,info};
+ group.add(object);
+ selectable.push(object);
+ return object;
+}
+
+function addTeacher(){
+ const group=new THREE.Group();
+ group.position.set(-2,0,0);
+ classroom.add(group);
+
+ const skin=material("#e9b38d");
+ const shirt=material("#7c3aed");
+ const trousers=material("#1e3a8a");
+ const hair=material("#38251b");
+
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.95,24),shirt);
+ body.position.y=1.35;
+ body.castShadow=true;
+ group.add(body);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,24,24),skin);
+ head.position.y=2.1;
+ head.castShadow=true;
+ group.add(head);
+
+ const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI*.5),hair);
+ hairMesh.position.y=2.22;
+ group.add(hairMesh);
+
+ const eyeMat=material("#172554");
+ [-.13,.13].forEach(x=>{
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,12,12),eyeMat);
+  eye.position.set(x,2.14,.34);
+  group.add(eye);
+ });
+
+ const armGeo=new THREE.CapsuleGeometry(.12,.65,4,8);
+ [-.48,.48].forEach((x,i)=>{
+  const arm=new THREE.Mesh(armGeo,shirt);
+  arm.position.set(x,1.48,.05);
+  arm.rotation.z=i===0?.4:-.4;
+  group.add(arm);
+ });
+
+ const legGeo=new THREE.CylinderGeometry(.14,.16,.75,12);
+ [-.2,.2].forEach(x=>{
+  const leg=new THREE.Mesh(legGeo,trousers);
+  leg.position.set(x,.48,0);
+  group.add(leg);
+ });
+
+ group.userData={name:"Grammar teacher",info:"Your friendly virtual teacher is ready to explain English grammar."};
+ selectable.push(group);
+ rotating.push({object:group,type:"teacher"});
+}
+
+function buildClassroom(){
+ classroom=new THREE.Group();
+ scene3D.add(classroom);
+
+ addMesh("Classroom floor",
+  new THREE.BoxGeometry(12,.2,8),
+  material("#dbeafe"),0,-.1,0,
+  "This is your grammar classroom.");
+
+ addMesh("Back wall",
+  new THREE.BoxGeometry(12,5,.2),
+  material("#bfdbfe"),0,2.4,-4,
+  "Welcome to Grammar Galaxy.");
+
+ addMesh("Learning table",
+  new THREE.BoxGeometry(3,.25,1.5),
+  material("#a16207"),0,1,0,
+  "The learning table is where we arrange our grammar words.");
+
+ [-1.2,1.2].forEach(x=>{
+  [-.5,.5].forEach(z=>{
+   addMesh("Table leg",
+    new THREE.BoxGeometry(.17,1,.17),
+    material("#78350f"),x,.45,z,
+    "A table leg supports the table.");
+  });
+ });
+
+ const ball=addMesh("Grammar ball",
+  new THREE.SphereGeometry(.52,32,24),
+  material("#f97316",.3),-2.5,1.1,.2,
+  "The ball rolls. Rolls is the action word.");
+
+ const book=addMesh("Grammar book",
+  new THREE.BoxGeometry(.9,.18,.7),
+  material("#2563eb"),2,1.2,0,
+  "The girl reads a book. Reads is the action word.");
+
+ const clockMesh=addMesh("Time clock",
+  new THREE.CylinderGeometry(.55,.55,.13,32),
+  material("#facc15"),-3,2.5,-3,
+  "A clock helps us think about time.");
+ clockMesh.rotation.x=Math.PI/2;
+
+ const board=addMesh("Grammar board",
+  new THREE.BoxGeometry(3.6,1.7,.18),
+  material("#166534"),0,2.6,-3.7,
+  "This board displays grammar lessons and sentences.");
+
+ addMesh("Present timeline",
+  new THREE.SphereGeometry(.2,20,16),
+  material("#16a34a"),-2,2.1,-3.45,
+  "Present means now.");
+
+ addMesh("Past timeline",
+  new THREE.SphereGeometry(.2,20,16),
+  material("#2563eb"),0,2.1,-3.45,
+  "Past means something already happened.");
+
+ addMesh("Future timeline",
+  new THREE.SphereGeometry(.2,20,16),
+  material("#ea580c"),2,2.1,-3.45,
+  "Future means something that will happen later.");
+
+ const wordColors=["#f97316","#2563eb","#16a34a","#9333ea"];
+ ["SUBJECT","VERB","OBJECT","TIME"].forEach((word,i)=>{
+  const block=addMesh(word,
+   new THREE.BoxGeometry(.7,.55,.55),
+   material(wordColors[i]),-2.7+i*1.8,.45,1.8,
+   word+" is a useful grammar component.");
+  rotating.push({object:block,type:"block"});
+ });
+
+ addTeacher();
+
+ rotating.push({object:ball,type:"ball"});
+ rotating.push({object:book,type:"book"});
+ rotating.push({object:clockMesh,type:"clock"});
+}
+
+function on3DPointer(event){
+ if(!sceneAvailable)return;
+
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(selectable,true);
+
+ if(!hits.length)return;
+
+ let selected=hits[0].object;
+ while(selected.parent&&selected.userData.name===undefined){
+  selected=selected.parent;
+ }
+
+ if(!selected.userData.name)return;
+
+ $("objectInfo").textContent=
+  selected.userData.name+": "+selected.userData.info;
+
+ setTeacher(selected.userData.info);
+ speak(selected.userData.info);
+}
+
+function init3D(){
+ const holder=$("scene");
+
+ try{
+  scene3D=new THREE.Scene();
+  scene3D.background=new THREE.Color("#bfdbfe");
+  scene3D.fog=new THREE.Fog("#bfdbfe",13,28);
+
+  camera=new THREE.PerspectiveCamera(
+   45,holder.clientWidth/holder.clientHeight,.1,100
+  );
+  camera.position.set(0,4.5,10);
+
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(holder.clientWidth,holder.clientHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+  holder.appendChild(renderer.domElement);
+
+  orbit=new OrbitControls(camera,renderer.domElement);
+  orbit.enableDamping=true;
+  orbit.target.set(0,1.3,0);
+  orbit.minDistance=5;
+  orbit.maxDistance=15;
+  orbit.maxPolarAngle=Math.PI/2;
+
+  scene3D.add(new THREE.HemisphereLight(0xffffff,0x64748b,2));
+
+  const light=new THREE.DirectionalLight(0xffffff,2.5);
+  light.position.set(5,9,6);
+  light.castShadow=true;
+  scene3D.add(light);
+
+  buildClassroom();
+
+  raycaster=new THREE.Raycaster();
+  pointer=new THREE.Vector2();
+  clock3D=new THREE.Clock();
+
+  renderer.domElement.addEventListener("pointerdown",on3DPointer);
+
+  sceneAvailable=true;
+  animate3D();
+
+ }catch(error){
+  console.error("3D initialization error:",error);
+  holder.innerHTML=
+   '<div style="padding:30px;text-align:center">3D graphics could not start in this browser. Your grammar lessons, activities and quizzes remain available.</div>';
+ }
+}
+
+function animate3D(){
+ requestAnimationFrame(animate3D);
+
+ if(!sceneAvailable)return;
+
+ const delta=Math.min(clock3D.getDelta(),.05);
+ const elapsed=clock3D.elapsedTime;
+
+ if(!animationsPaused){
+  rotating.forEach(item=>{
+   if(item.type==="teacher"){
+    item.object.position.y=.025*Math.sin(elapsed*2);
+   }else{
+    item.object.rotation.y+=delta*.45;
+   }
+  });
+ }
+
+ orbit.update();
+ renderer.render(scene3D,camera);
+}
+
+/* ==========================================
+   14. 3D CONTROLS
+========================================== */
+
+$("rotateBtn").onclick=()=>{
+ if(!sceneAvailable)return;
+ classroom.rotation.y+=Math.PI/6;
+};
+
+$("zoomBtn").onclick=()=>{
+ if(!sceneAvailable)return;
+ zoomed=!zoomed;
+ camera.position.set(0,zoomed?3:4.5,zoomed?7:10);
+ orbit.update();
+};
+
+$("resetViewBtn").onclick=()=>{
+ if(!sceneAvailable)return;
+ classroom.rotation.set(0,0,0);
+ camera.position.set(0,4.5,10);
+ orbit.target.set(0,1.3,0);
+ orbit.update();
+ zoomed=false;
+};
+
+window.addEventListener("resize",()=>{
+ if(!sceneAvailable)return;
+ const holder=$("scene");
+ camera.aspect=holder.clientWidth/holder.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(holder.clientWidth,holder.clientHeight);
+});
+
+/* ==========================================
+   15. START APPLICATION
+========================================== */
+
+loadGame();
+soundOn=state.sound;
+
+$("soundBtn").textContent=state.sound?"🔊 Sound ON":"🔇 Sound OFF";
+
+updateDashboard();
+showLesson();
+init3D();
+
+saveGame();
+
+</script>
+</body>
+</html>
